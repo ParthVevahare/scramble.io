@@ -148,7 +148,7 @@ class Scramble{
 }
 
 /* ---------- save + sound ---------- */
-let S={u:1,best:{},mus:6,sfx:7,crt:1,tut:0};
+let S={u:1,best:{},mus:1,sfx:10,crt:1,tut:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('scrio')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('scrio',JSON.stringify(S))}catch(e){}};
 /* AUDIO HOOKS: put your files next to this HTML and fill these in (e.g. 'music.mp3', 'key.wav'). Volume settings already control them. */
