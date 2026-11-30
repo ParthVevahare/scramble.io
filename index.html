@@ -176,7 +176,7 @@ function page(btns){clr();
  const k=app.querySelector('.keys');k.innerHTML=ROWS.map(r=>`<div>${[...r].map(c=>`<i>${px(c)}</i>`).join('')}</div>`).join('');
  const cells=k.querySelectorAll('i');
  tm.push(setInterval(()=>{const c=cells[Math.floor(Math.random()*cells.length)];c.innerHTML=px(String.fromCharCode(65+Math.random()*26|0));c.className='h';setTimeout(()=>c.className='',140)},170))}
-const home=()=>page(B('PLAY','play')+B('SETTINGS','set')+B('QUIT','quit'));
+const home=()=>page(B('PLAY','play')+B('TUTORIAL','tut')+B('SETTINGS','set')+B('QUIT','quit'));
 const play=()=>page(B('LEVELS','lv')+B('RANDOM','rnd')+B('BACK','home'));
 const bar=v=>`<div class="vb">${[...Array(10)].map((_,i)=>`<s class="${i<v?'on':''}"></s>`).join('')}</div>`;
 const vol=(k,l)=>`<div class="vol">${px(l)}<div class="vr"><button data-a="vol" data-v="${k}-">${px('-')}</button>${bar(S[k])}<button data-a="vol" data-v="${k}+">${px('+')}</button></div></div>`;
@@ -190,7 +190,7 @@ function game(mode,lv,t){clr();g=new Scramble({mode,level:lv});g.isTut=t;draw()}
 function pickW(n){if(n>60)return innerWidth>innerHeight?1.3:1.1;const ml=n>40?3:2;const p=document.createElement('i');p.style.cssText='position:absolute;width:var(--u)';app.appendChild(p);const u=p.getBoundingClientRect().width||2;p.remove();
  const av=innerWidth*.94-26*u;
  for(const w of [5,4,3.4,2.8,2.4,2,1.7,1.4]){const ln=Math.ceil(n/Math.max(1,Math.floor(av/(9*w*u))));if(ln<=ml&&ln*22*w*u<innerHeight*.45)return w}return 1.2}
-const TUT=[];
+const TUT=[0,['THIS IS YOUR','TARGET WORD.'],['YOUR KEYS ARE','SCRAMBLED. THE','LETTER YOU GET','SHOWS UP HERE.'],['PRESS ANY KEY','TO TRY IT.']];
 function coach(){const ed=app.querySelector('.ed'),co=document.getElementById('co'),n=g.tut;
  if(!n){co.remove();ed.removeAttribute('data-hl');return}
  const T=n==4?['PRESSED '+g.tk[0]+'. GOT '+g.tk[1]+'.','FIND THE PATTERN.','MISTAKES AND','TIME COST SCORE.']:TUT[n];
@@ -198,7 +198,7 @@ function coach(){const ed=app.querySelector('.ed'),co=document.getElementById('c
  co.innerHTML=`<div class="tx">${T.map(px).join('')}</div><div class="bt">${n==4?B('PLAY','tend'):(n==3?'':B('NEXT','tnext'))+B(n==3?'PLAY':'SKIP','tend')}</div>`}
 function draw(){sfx('start');
  const n=g.target.length,w=pickW(n),lv=g.mode=='levels'?g.level:g.round;
- const name=(g.mode=='levels'?'LEVEL_':'ROUND_')+String(lv).padStart(2,0)+'.JS';
+ const name=g.isTut?'TUTORIAL.JS':(g.mode=='levels'?'LEVEL_':'ROUND_')+String(lv).padStart(2,0)+'.JS';
  const row=(i,c,k='')=>`<div class="row ${k}"><b>${px(i)}</b><em class="arw">${k?px('>'):''}</em>${c}</div>`;
  g.tut=g.isTut?1:0;
  app.innerHTML=`<div class="scr ed" style="--w:${w}"><div class="bar"><span>${px(name)}</span><span id="clk">${px('00:00')}</span></div>
