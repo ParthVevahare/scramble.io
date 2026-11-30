@@ -217,7 +217,21 @@ function key(k){if(!g||!g.ui)return;
   clearTimeout(flash);flash=setTimeout(()=>{if(c.classList.contains('x')){c.classList.remove('x');c.innerHTML=''}},450)}
  if(r.status=='won'){const G=g;G.ui=null;clearInterval(tm.pop());setTimeout(()=>win(G),550)}}
 
-function win(G){if(g!==G)return;if(G.isTut){home();return}const key=G.mode=='levels'?'l'+G.level:'r';const nb=!(S.best[key]>=G.score);if(nb)S.best[key]=G.score;if(G.mode=='levels')S.u=Math.max(S.u,Math.min(G.level+1,LEVELS.length));save();app.innerHTML=`<div class="scr"><div class="col ctr"><div class="lb">${px('LEVEL CLEARED')}</div><div>${px('TIME')} ${px(fmt(G.elapsed()))}</div><div>${px('SCORE')} ${px(G.score)}</div><div class="menu">${B('NEXT','next')}${B('RETRY','retry')}${B('MENU','home')}</div></div></div>`}
+function win(G){if(g!==G)return;
+ if(G.isTut){sfx('win');app.innerHTML=`<div class="scr"><div class="col ctr"><div class="lb" style="--s:3">${px('TUTORIAL DONE')}</div><div class="menu">${B('LEVELS','lv')}${B('MENU','home')}</div></div></div>`;return}const key=G.mode=='levels'?'l'+G.level:'r';
+ const nb=!(S.best[key]>=G.score);if(nb){S.best[key]=G.score;sfx('hi')}else sfx('win');if(G.mode=='levels')S.u=Math.max(S.u,Math.min(G.level+1,LEVELS.length));save();
+ const done=G.mode=='levels'&&G.level>=LEVELS.length;
+ const stars=G.pen==0?3:G.pen<=3?2:1,ttl=done?'ALL CLEARED!':G.mode=='levels'?'LEVEL CLEARED':'ROUND CLEARED';
+ const cf=[...Array(28)].map(()=>{const z=(1+Math.random()*2.5|0)*1.6;return`<i style="left:${Math.random()*100}%;width:calc(var(--u)*${z});height:calc(var(--u)*${z});opacity:${.35+Math.random()*.65};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s"></i>`}).join('');
+ app.innerHTML=`<div class="scr win"><div class="cf">${cf}</div><div class="col ctr">
+ <div class="fig">${ic('star')}${ic(done?'skull':'trophy')}${ic('star')}</div>
+ <div class="ttl">${px(ttl)}</div>
+ <div class="sr">${[1,2,3].map(n=>ic('star').replace('class="px ic"',n<=stars?`class="px ic on" style="--d:${1.1+n*.3}s"`:'class="px ic"')).join('')}</div>
+ <div class="pn"><div class="rw" style="--d:.3s">${px('TIME')}${px(fmt(G.elapsed()))}</div><div class="rw" style="--d:.5s">${px('MISTAKES')}${px(G.mistakes)}</div>${G.mode=='random'?`<div class="rw cm" style="--d:.6s">${px('FREE')}${px(FREE)}</div>`:''}<div class="rw big" style="--d:.7s">${px('SCORE')}<span id="sc">${px(0)}</span></div>
+ ${nb?`<div class="rw" style="--d:1s;justify-content:center"><span class="nb">${px('NEW BEST!')}</span></div>`:`<div class="rw cm" style="--d:1s">${px('BEST')}${px(S.best[key])}</div>`}</div>
+ <div class="menu">${done?'':B('NEXT','next')}${B('RETRY','retry')}${B('MENU','home')}</div></div><div class="gh">${ic('ghost')}</div></div>`;
+ const el=document.getElementById('sc'),st=Math.max(1,Math.ceil(G.score/24));let c=-20*st;
+ const iv=setInterval(()=>{c=Math.min(G.score,c+st);if(c>=0)el.innerHTML=px(c);if(c>0)sfx('tick');if(c>=G.score)clearInterval(iv)},35);tm.push(iv)}
 
 const A={lock:()=>sfx('deny'),play,home,set:settings,quit,lv:levels,rnd:()=>game('random'),go:v=>game('levels',+v),
  vol:v=>{const k=v.slice(0,3);S[k]=Math.max(0,Math.min(10,S[k]+(v[3]=='+'?1:-1)));save();if(k=='mus')music();else sfx('click');settings()},
