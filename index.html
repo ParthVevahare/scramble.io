@@ -6,9 +6,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--u:max(2px,min(.2vw,.36vh));--s:2;--f:#ececec}
 @media(orientation:portrait){:root{--u:max(2px,.55vw)}}
-body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),radial-gradient(#0000 55%,#000b)}
 html,body{height:100%;background:#000;color:var(--f);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-
+body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),radial-gradient(#0000 55%,#000b)}
 .px{height:calc(var(--u)*var(--s)*7);width:auto;max-width:100%;display:block}
 #app,.scr{height:100%}
 .scr{display:flex;align-items:center;justify-content:space-between;gap:6vmin;padding:max(6vmin,env(safe-area-inset-top)) 7vmin}
@@ -153,8 +152,7 @@ let S={u:1,best:{},mus:6,sfx:7,crt:1,tut:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('scrio')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('scrio',JSON.stringify(S))}catch(e){}};
 /* AUDIO HOOKS: put your files next to this HTML and fill these in (e.g. 'music.mp3', 'key.wav'). Volume settings already control them. */
-/* Audio hook slots for later user supplied files. */
-const MUSIC='',SFX={};
+const MUSIC='audio/music.mp3',SFX={key:'audio/key.mp3',hi:'audio/hi.mp3',click:'audio/select.mp3'};
 let mus,AC;const AU={};
 /* built-in chiptune SFX (used when no file is set for that name in SFX) */
 function tn(f,d,t,o){o=o||{};const v=S.sfx/10;if(!v)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const T=AC.currentTime+t,x=AC.createOscillator(),g=AC.createGain();x.type=o.w||'square';x.frequency.setValueAtTime(f,T);if(o.e)x.frequency.exponentialRampToValueAtTime(o.e,T+d);g.gain.setValueAtTime((o.g||.12)*v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);x.connect(g);g.connect(AC.destination);x.start(T);x.stop(T+d)}catch(e){}}
@@ -198,7 +196,7 @@ function coach(){const ed=app.querySelector('.ed'),co=document.getElementById('c
  co.innerHTML=`<div class="tx">${T.map(px).join('')}</div><div class="bt">${n==4?B('PLAY','tend'):(n==3?'':B('NEXT','tnext'))+B(n==3?'PLAY':'SKIP','tend')}</div>`}
 function draw(){sfx('start');
  const n=g.target.length,w=pickW(n),lv=g.mode=='levels'?g.level:g.round;
- const name=g.isTut?'TUTORIAL.JS':(g.mode=='levels'?'LEVEL_':'ROUND_')+String(lv).padStart(2,0)+'.JS';
+ const name=g.isTut?'TUTORIAL.JS':g.mode=='levels'&&g.level==26?'HARDCORE.JS':(g.mode=='levels'?'LEVEL_':'ROUND_')+String(lv).padStart(2,0)+'.JS';
  const row=(i,c,k='')=>`<div class="row ${k}"><b>${px(i)}</b><em class="arw">${k?px('>'):''}</em>${c}</div>`;
  g.tut=g.isTut?1:0;
  app.innerHTML=`<div class="scr ed" style="--w:${w}"><div class="bar"><span>${px(name)}</span><span id="clk">${px('00:00')}</span></div>
