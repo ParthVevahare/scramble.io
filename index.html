@@ -148,10 +148,11 @@ class Scramble{
 }
 
 /* ---------- save + sound ---------- */
-let S={u:1,best:{},crt:1};
+let S={u:1,best:{},mus:6,sfx:7,crt:1,tut:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('scrio')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('scrio',JSON.stringify(S))}catch(e){}};
 /* AUDIO HOOKS: put your files next to this HTML and fill these in (e.g. 'music.mp3', 'key.wav'). Volume settings already control them. */
+/* Audio hook slots for later user supplied files. */
 const MUSIC='',SFX={};
 let mus,AC;const AU={};
 /* built-in chiptune SFX (used when no file is set for that name in SFX) */
@@ -178,7 +179,7 @@ const home=()=>page(B('PLAY','play')+B('SETTINGS','set')+B('QUIT','quit'));
 const play=()=>page(B('LEVELS','lv')+B('RANDOM','rnd')+B('BACK','home'));
 const bar=v=>`<div class="vb">${[...Array(10)].map((_,i)=>`<s class="${i<v?'on':''}"></s>`).join('')}</div>`;
 const vol=(k,l)=>`<div class="vol">${px(l)}<div class="vr"><button data-a="vol" data-v="${k}-">${px('-')}</button>${bar(S[k])}<button data-a="vol" data-v="${k}+">${px('+')}</button></div></div>`;
-const settings=()=>page(B('CRT: '+(S.crt?'ON':'OFF'),'crt')+B('BACK','home'));
+const settings=()=>page(vol('mus','MUSIC')+vol('sfx','EFFECTS')+B('CRT: '+(S.crt?'ON':'OFF'),'crt')+B('RESET','rst')+B('BACK','home'));
 function levels(){clr();let h='';for(let i=1;i<=LEVELS.length;i++)h+=`<button data-a="${i>S.u?'lock':'go'}" data-v="${i}" class="${i>S.u?'lk':''}">${ICO[i]?ic(ICO[i]):px(i)}</button>`;
  app.innerHTML=`<div class="scr"><div class="col"><div class="lb">${px('SELECT LEVEL')}</div><div class="grid">${h}</div><div class="menu">${B('BACK','play')}</div></div></div>`}
 function quit(){sfx('off');clr();try{window.close()}catch(e){}try{window.Capacitor?.Plugins?.App?.exitApp()}catch(e){}
