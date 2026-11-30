@@ -6,6 +6,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--u:max(2px,min(.2vw,.36vh));--s:2;--f:#ececec}
 @media(orientation:portrait){:root{--u:max(2px,.55vw)}}
+body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),radial-gradient(#0000 55%,#000b)}
 html,body{height:100%;background:#000;color:var(--f);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 .px{height:calc(var(--u)*var(--s)*7);width:auto;max-width:100%;display:block}
@@ -81,7 +82,7 @@ button:disabled{opacity:.25;cursor:default;background:none;color:var(--f)}
 .gh .px{position:absolute;bottom:calc(var(--u)*3);animation:run 8s linear infinite}@keyframes run{from{left:-12vw}to{left:105vw}}
 @media(prefers-reduced-motion:reduce){.cf{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body><div id="app"></div>
+</style></head><body class="crt"><div id="app"></div>
 <script>
 'use strict';
 /* ---------- pixel font (5x7), rendered as tiny SVG paths ---------- */
