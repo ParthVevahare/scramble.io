@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000"><title>Scramble.io</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:max(2px,min(.2vw,.36vh));--s:2;--f:#ececec}
+@media(orientation:portrait){:root{--u:max(2px,.55vw)}}
+html,body{height:100%;background:#000;color:var(--f);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+.px{height:calc(var(--u)*var(--s)*7);width:auto;max-width:100%;display:block}
+#app,.scr{height:100%}
+.scr{display:flex;align-items:center;justify-content:space-between;gap:6vmin;padding:max(6vmin,env(safe-area-inset-top)) 7vmin}
+button{all:unset;cursor:pointer;display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*5);border:calc(var(--u)*.7) solid transparent;--s:2.6}
+button .ar{visibility:hidden}
+button:hover,button:focus-visible{background:var(--f);color:#000}
+button:hover .ar,button:focus-visible .ar{visibility:visible}
+button:disabled{opacity:.25;cursor:default;background:none;color:var(--f)}
+.menu{display:flex;flex-direction:column;gap:calc(var(--u)*3);max-height:100%;overflow:auto}
+.art{flex:1;max-width:62%;display:flex;flex-direction:column;gap:calc(var(--u)*10);align-items:stretch}
+.logo .px{height:auto;width:100%}
+.logo{border-bottom:calc(var(--u)*1) solid var(--f);padding-bottom:calc(var(--u)*6)}
+.keys{display:flex;flex-direction:column;gap:calc(var(--u)*2);align-items:center;--s:1.6}
+.keys div{display:flex;gap:calc(var(--u)*2)}
+.keys i,.kb button{width:calc(var(--u)*13);height:calc(var(--u)*15);border:calc(var(--u)*.7) solid var(--f);display:flex;align-items:center;justify-content:center}
+.keys i.h{background:var(--f);color:#000}
+@media(orientation:portrait){.scr{flex-direction:column-reverse;justify-content:center;align-items:stretch}.art{max-width:none;flex:0}.keys{display:none}.menu{align-items:flex-start}button{--s:2.2}}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*3)}
+.grid button{justify-content:center;border-color:var(--f);padding:calc(var(--u)*5) 0;--s:2.4}
+.col{display:flex;flex-direction:column;gap:calc(var(--u)*5);width:100%;max-width:calc(var(--u)*230);margin:auto}
+.ctr{text-align:center;align-items:center}
+.ctr .px{margin:auto}
+/* editor */
+.ed{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:max(3vmin,env(safe-area-inset-top)) 3vmin 3vmin}
+.bar{display:flex;justify-content:space-between;align-items:center;border:calc(var(--u)*.8) solid var(--f);padding:calc(var(--u)*3) calc(var(--u)*5);--s:1.6}
+.bar .px{display:inline-block;vertical-align:middle}
+.code{flex:1;border:calc(var(--u)*.8) solid var(--f);border-top:0;display:flex;flex-direction:column;overflow:auto;padding-top:calc(var(--u)*4)}
+.row{display:flex;gap:calc(var(--u)*6);padding:calc(var(--u)*2) 0;align-items:center;min-height:calc(var(--u)*14)}
+.row>b{width:calc(var(--u)*14);flex:none;display:flex;justify-content:flex-end;opacity:.4;--s:1.3}
+.row>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:calc(var(--u)*var(--w,2))}
+.cm{--s:1.5;opacity:.6}.lb{--s:1.8}
+.t i,.o i{width:calc(var(--u)*var(--w)*6);height:calc(var(--u)*var(--w)*9);border:calc(var(--u)*.9) solid var(--f);display:flex;align-items:center;justify-content:center;--s:var(--w)}
+.t i.d{opacity:.25}
+.o i{border-style:dashed;border-color:#777}
+.o i.f{border-style:solid;border-color:var(--f)}
+.o i.c{border-style:solid;border-color:var(--f);animation:bl 1s steps(1) infinite}
+.o i.x{background:var(--f);color:#000;animation:sh .3s}
+@keyframes bl{50%{border-color:transparent}}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.kb{display:none;flex-direction:column;align-items:center;gap:calc(var(--u)*2);padding-top:2vmin}
+.kb div{display:flex;gap:calc(var(--u)*1.6)}
+.kb button{--s:1.5;padding:0;width:8.4vw;height:calc(var(--u)*17);justify-content:center}
+.kb button:active{background:var(--f);color:#000}
+@media(pointer:coarse){.kb{display:flex}.kb button:hover{background:none;color:var(--f)}}
+.coach{border:calc(var(--u)*1) solid var(--f);padding:calc(var(--u)*5);margin-top:calc(var(--u)*3);display:flex;flex-wrap:wrap;gap:calc(var(--u)*6);align-items:center;justify-content:space-between;--s:1.4}
+.coach .tx{display:flex;flex-direction:column;gap:calc(var(--u)*2.5)}.coach .bt{display:flex;gap:calc(var(--u)*3)}.coach button{--s:1.6;border-color:var(--f)}
+.arw{flex:none;width:calc(var(--u)*14);display:flex;font-style:normal;--s:2.2;visibility:hidden}
+@keyframes bl2{50%{opacity:0}}
+.ed[data-hl=t] .rt .arw,.ed[data-hl=o] .ro .arw{visibility:visible;animation:bl2 .7s steps(1) infinite}
+.grid button.lk{opacity:.25;cursor:not-allowed}.grid button.lk:hover{background:none;color:var(--f)}
+.px.ic{height:calc(var(--u)*var(--s)*9)}
+.t i.w,.o i.w{margin-left:calc(var(--u)*var(--w)*4)}
+.ed[data-hl] .row{opacity:.2}.ed[data-hl=t] .rt,.ed[data-hl=o] .ro{opacity:1}
+.vol{display:flex;flex-direction:column;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*5);--s:1.6}
+.vr{display:flex;align-items:center;gap:calc(var(--u)*4)}.vr button{--s:2;padding:calc(var(--u)*2) calc(var(--u)*4);border-color:var(--f)}
+.vb{display:flex;gap:calc(var(--u)*1.5)}.vb s{display:block;width:calc(var(--u)*5);height:calc(var(--u)*10);border:calc(var(--u)*.7) solid var(--f)}.vb s.on{background:var(--f)}
+/* win screen */
+.win{position:relative;overflow:hidden}.win .col{position:relative;z-index:1;gap:calc(var(--u)*4)}
+.cf{position:absolute;inset:0;pointer-events:none}.cf i{position:absolute;top:-5vh;background:var(--f);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+.fig{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*8);--s:2.8}
+.fig .px:nth-child(2){--s:4.2;animation:bob .8s steps(2) infinite}.fig .px:not(:nth-child(2)){animation:tw .6s steps(1) infinite}.fig .px:last-child{animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(calc(var(--u)*-4))}}@keyframes tw{50%{opacity:.15}}
+.ttl{--s:2.6;animation:pop .5s steps(5) both}@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.pn{width:100%;border:calc(var(--u)*1) solid var(--f);padding:calc(var(--u)*5) calc(var(--u)*7);display:flex;flex-direction:column;gap:calc(var(--u)*4);--s:1.7}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*6);animation:inn .35s steps(4) both;animation-delay:var(--d)}
+@keyframes inn{from{opacity:0;transform:translateX(-4vw)}}.rw.big{--s:3}
+.nb{background:var(--f);color:#000;padding:calc(var(--u)*1.5) calc(var(--u)*4);animation:bl2 .7s steps(1) infinite}
+.sr{display:flex;gap:calc(var(--u)*4);justify-content:center;--s:2.2}.sr .px{opacity:.15}.sr .px.on{opacity:1;animation:pop .4s steps(4) both;animation-delay:var(--d)}
+.gh{position:absolute;left:0;right:0;bottom:calc(var(--u)*8);height:calc(var(--u)*14);border-bottom:calc(var(--u)*1.5) dotted #666;--s:1.6}
+.gh .px{position:absolute;bottom:calc(var(--u)*3);animation:run 8s linear infinite}@keyframes run{from{left:-12vw}to{left:105vw}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+'use strict';
+/* ---------- pixel font (5x7), rendered as tiny SVG paths ---------- */
+const F={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,21,19,17,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,30,1,1,17,14],6:[6,8,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,2,12],
+':':[0,12,12,0,12,12,0],'.':[0,0,0,0,0,12,12],'-':[0,0,0,31,0,0,0],_:[0,0,0,0,0,0,31],'>':[16,8,4,2,4,8,16],'=':[0,0,31,0,31,0,0],'/':[1,1,2,4,8,16,16],'!':[4,4,4,4,4,0,4],' ':[0,0,0,0,0,0,0],'+':[0,4,4,31,4,4,0]};
+const px=t=>{let d='',x=0;for(const c of String(t).toUpperCase()){const g=F[c]||F[' '];for(let r=0;r<7;r++)for(let b=0;b<5;b++)if(g[r]>>(4-b)&1)d+=`M${x+b} ${r}h1v1h-1z`;x+=6}
+return`<svg class="px" viewBox="0 0 ${x-1} 7" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg>`};
+
+const IC={skull:["..#######..",".#########.","###########","###..#..###","###..#..###","#####.#####",".#########.","..#######..","..#.#.#.#..","..#.#.#.#.."],
+trophy:[".#########.","###########","#.#######.#","#.#######.#","##.#####.##","...#####...","....###....",".....#.....",".....#.....","...#####...","..#######.."],
+ghost:["...#####...",".#########.","###########","##..###..##","##..###..##","###########","###########","##.##.##.##"],
+star:["....#....","....#....","...###...","#########",".#######.","..#####..","..##.##..",".##...##.",".#.....#."]};
+const ICO={};
+const ic=n=>{const r=IC[n];let d='';r.forEach((l,y)=>[...l].forEach((c,x)=>{if(c=='#')d+=`M${x} ${y}h1v1h-1z`}));return`<svg class="px ic" viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg>`};
+/* ---------- engine ---------- */
+const m=n=>((n%26)+26)%26,idx=c=>c.charCodeAt(0)-97,L=i=>String.fromCharCode(97+m(i));
+function rng(a){return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function perm(r){let p;do{p=[...Array(26).keys()];for(let i=25;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}while(p.some((v,i)=>v===i));return p}
+const pstream=r=>{const a=[];return k=>{while(a.length<=k)a.push(perm(r));return a[k]}};
+const ROWS=['qwertyuiop','asdfghjkl','zxcvbnm'];
+const rowShift=(i,d)=>{const w=ROWS.find(r=>r.includes(L(i)));return idx(w[(w.indexOf(L(i))+d+w.length)%w.length])};
+const cyc=(set,i,d)=>{const p=set.indexOf(L(i));return p<0?i:idx(set[(p+d)%set.length])};
+const VOW='aeiou',CON='bcdfghjklmnpqrstvwxyz';
+const LEVELS=[()=>i=>i+1,()=>i=>i+2,()=>i=>i-1,()=>i=>i+3,()=>i=>i+7,()=>i=>25-i,()=>i=>i^1,
+()=>i=>rowShift(i,1),()=>i=>rowShift(i,-1),()=>i=>VOW.includes(L(i))?cyc(VOW,i,1):cyc(CON,i,1),
+()=>i=>i*3,()=>i=>28-i,()=>i=>i%2?i-1:i+3,()=>i=>i*5+7,r=>{const p=perm(r);return i=>p[i]},
+()=>(i,s)=>i+s.n,()=>(i,s)=>i+s.prev,()=>(i,s)=>i+1+s.n%3,()=>(i,s)=>i+s.n*2,()=>(i,s)=>s.n%2?25-i:i*5+7,
+()=>(i,s)=>i+s.out,r=>{const p=perm(r);return(i,s)=>p[i]+Math.floor(s.n/5)},
+()=>(i,s)=>rowShift(i,Math.floor(s.n/4)%2?-1:1),r=>{const p=perm(r);return(i,s)=>p[(i+s.n)%26]},
+r=>{const g=pstream(r);return(i,s)=>g(Math.floor(s.n/8))[i]},
+()=>(i,s)=>25-i+s.n*3+s.out];
+const WORDS=('cat dog sun map pen cup bag key box fan ice jam kid log net owl pig rug toy van lamp bird fish tree moon star rain cake door frog apple brick chair dance eagle flame grape house jelly knife lemon mouse night ocean piano queen river storm tiger uncle viper water yacht zebra bridge castle dragon forest garden hammer island jungle kitten ladder marble nectar orange pencil rocket silver thunder window wizard').split(' ');
+function build(n){if(!n)return'';for(const w of WORDS.filter(w=>w.length<=n).sort(()=>Math.random()-.5)){const r=build(n-w.length);if(r!==null)return w+r}return null}
+/* special levels: real sentences (letters only; gaps are just visual). Same length on replay, different words. */
+const FREE=0;
+const SPECIAL={};
+const AJ='old tiny silver quiet brave wild lazy cold red proud dark bright fierce gentle'.split(' '),NN='cat dog wizard dragon knight river castle moon tiger owl king storm forest ghost robot'.split(' '),VB='chased found hid saw guarded followed fought missed carried watched'.split(' '),PR='near under beyond inside behind'.split(' ');
+const pk=a=>a[Math.random()*a.length|0];
+const np=()=>{const w=['the'];if(Math.random()<.7)w.push(pk(AJ));w.push(pk(NN));return w};
+const sent=()=>{const w=[...np(),pk(VB),...np()];if(Math.random()<.4)w.push(pk(PR),...np());return w};
+function gen(n){for(let a=0;a<60;a++){const out=[];let rem=n;
+ while(rem>0){let ok=0;for(let k=0;k<3000;k++){const w=sent(),l=w.join('').length;if(rem<=50?l==rem:l<=rem-20){out.push(...w);rem-=l;ok=1;break}}if(!ok)break}
+ if(rem==0)return out}return null}
+class Scramble{
+ constructor(o){this.mode=o.mode;this.level=o.level||1;this.round=1;this.total=0;this.start()}
+ start(keep){const lv=this.mode=='levels'?this.level:this.round,goal=Math.min(3+lv,40);
+  if(!keep||!this.fn){const r=rng(this.mode=='levels'?lv*7919+1337:(Math.random()*4294967296)>>>0);
+  if(this.mode=='levels')this.fn=LEVELS[this.level-1](r);else{const g=pstream(r);this.fn=i=>g(0)[i]}}
+  let t,b=null,k=0;const sp=this.mode=='levels'&&SPECIAL[this.level];do{if(sp){const w=gen(sp)||[build(sp)];t=w.join('');b=new Set();let c=0;w.forEach(x=>{b.add(c);c+=x.length})}else t=build(goal)}while(t===this.target&&k++<9);
+  Object.assign(this,{target:t,brk:b,pos:0,mistakes:0,hints:0,status:'playing',score:0,t0:0,end:0,s:{n:0,prev:3,out:1}})}
+ elapsed(){return this.t0?(this.end||Date.now())-this.t0:0}
+ peek(c){return L(this.fn(idx(c.toLowerCase()),this.s))}
+ hint(c){this.hints++;return this.peek(c)} /* costs 15 score; not exposed in UI */
+ press(ch){if(this.status!='playing'||!/^[a-z]$/i.test(ch))return{ignored:1};
+  if(!this.t0)this.t0=Date.now();
+  const i=idx(ch.toLowerCase()),o=m(this.fn(i,this.s)),s=this.s;s.n++;s.prev=i;s.out=o;
+  const ok=L(o)==this.target[this.pos];if(ok)this.pos++;else this.mistakes++;
+  if(this.pos==this.target.length){this.status='won';this.end=Date.now();
+   const lv=this.mode=='levels'?this.level:this.round;
+   this.score=Math.max(10,100+lv*20-(this.pen=Math.max(0,this.mistakes-(this.mode=='random'?FREE:0)))*5-this.hints*15-Math.floor(this.elapsed()/1000/(this.mode=='levels'&&SPECIAL[lv]?this.target.length/(3+lv):1)));this.total+=this.score}
+  return{ok,out:L(o).toUpperCase(),pos:this.pos,status:this.status}}
+ next(){if(this.mode=='levels'){if(this.level>=LEVELS.length)return 0;this.level++}else this.round++;this.start();return 1}
+}
+
+/* ---------- save + sound ---------- */
+let S={u:1,best:{},crt:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem('scrio')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('scrio',JSON.stringify(S))}catch(e){}};
+/* AUDIO HOOKS: put your files next to this HTML and fill these in (e.g. 'music.mp3', 'key.wav'). Volume settings already control them. */
+const MUSIC='',SFX={};
+let mus,AC;const AU={};
+/* built-in chiptune SFX (used when no file is set for that name in SFX) */
+function tn(f,d,t,o){o=o||{};const v=S.sfx/10;if(!v)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const T=AC.currentTime+t,x=AC.createOscillator(),g=AC.createGain();x.type=o.w||'square';x.frequency.setValueAtTime(f,T);if(o.e)x.frequency.exponentialRampToValueAtTime(o.e,T+d);g.gain.setValueAtTime((o.g||.12)*v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);x.connect(g);g.connect(AC.destination);x.start(T);x.stop(T+d)}catch(e){}}
+const SYN={bad:()=>tn(150,.16,0,{e:80,g:.2}),ok:()=>tn(1320,.04,0,{g:.05,w:'triangle'}),word:()=>{tn(880,.07,0,{g:.1});tn(1320,.1,.07,{g:.1})},
+ win:()=>[523,659,784,1047].forEach((f,i)=>tn(f,.12,i*.09,{g:.12})),start:()=>{tn(440,.06,0,{g:.08});tn(660,.08,.07,{g:.08})},
+ tick:()=>tn(700,.02,0,{g:.04}),deny:()=>{tn(120,.1,0,{g:.15});tn(100,.14,.11,{g:.15})},off:()=>[660,440,330,220].forEach((f,i)=>tn(f,.1,i*.1,{g:.1}))};
+function sfx(n){const v=S.sfx/10;if(!v)return;if(!SFX[n]){if(SYN[n])SYN[n]();return}try{const a=(AU[n]=AU[n]||new Audio(SFX[n])).cloneNode();a.volume=v;a.play().catch(()=>{})}catch(e){}}
+function music(){if(!MUSIC)return;mus=mus||Object.assign(new Audio(MUSIC),{loop:true});mus.volume=S.mus/10;if(S.mus)mus.play().catch(()=>{});else mus.pause()}
+
+/* ---------- ui ---------- */
+const app=document.getElementById('app');let tm=[],g=null,flash=0;
+const clr=()=>{tm.forEach(clearInterval);tm=[];g=null};
+const B=(t,a,v='')=>`<button data-a="${a}" data-v="${v}"><span class="ar">${px('>')}</span>${px(t)}</button>`;
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,0)+':'+String(s%60).padStart(2,0)};
+document.body.classList.toggle('crt',!!S.crt);
+
+function page(btns){clr();
+ app.innerHTML=`<div class="scr"><div class="menu">${btns}</div><div class="art"><div class="logo">${px('SCRAMBLE.IO')}</div><div class="keys"></div></div></div>`;
+ const k=app.querySelector('.keys');k.innerHTML=ROWS.map(r=>`<div>${[...r].map(c=>`<i>${px(c)}</i>`).join('')}</div>`).join('');
+ const cells=k.querySelectorAll('i');
+ tm.push(setInterval(()=>{const c=cells[Math.floor(Math.random()*cells.length)];c.innerHTML=px(String.fromCharCode(65+Math.random()*26|0));c.className='h';setTimeout(()=>c.className='',140)},170))}
+const home=()=>page(B('PLAY','play')+B('SETTINGS','set')+B('QUIT','quit'));
+const play=()=>page(B('LEVELS','lv')+B('RANDOM','rnd')+B('BACK','home'));
+const bar=v=>`<div class="vb">${[...Array(10)].map((_,i)=>`<s class="${i<v?'on':''}"></s>`).join('')}</div>`;
+const vol=(k,l)=>`<div class="vol">${px(l)}<div class="vr"><button data-a="vol" data-v="${k}-">${px('-')}</button>${bar(S[k])}<button data-a="vol" data-v="${k}+">${px('+')}</button></div></div>`;
+const settings=()=>page(B('CRT: '+(S.crt?'ON':'OFF'),'crt')+B('BACK','home'));
+function levels(){clr();let h='';for(let i=1;i<=LEVELS.length;i++)h+=`<button data-a="${i>S.u?'lock':'go'}" data-v="${i}" class="${i>S.u?'lk':''}">${ICO[i]?ic(ICO[i]):px(i)}</button>`;
+ app.innerHTML=`<div class="scr"><div class="col"><div class="lb">${px('SELECT LEVEL')}</div><div class="grid">${h}</div><div class="menu">${B('BACK','play')}</div></div></div>`}
+function quit(){sfx('off');clr();try{window.close()}catch(e){}try{window.Capacitor?.Plugins?.App?.exitApp()}catch(e){}
+ app.innerHTML=`<div class="scr"><div class="col ctr"><div class="lb">${px('IT IS NOW SAFE')}</div><div class="lb">${px('TO CLOSE THE GAME')}</div><div class="menu">${B('BACK','home')}</div></div></div>`}
+
+function game(mode,lv,t){clr();g=new Scramble({mode,level:lv});g.isTut=t;draw()}
+function pickW(n){if(n>60)return innerWidth>innerHeight?1.3:1.1;const ml=n>40?3:2;const p=document.createElement('i');p.style.cssText='position:absolute;width:var(--u)';app.appendChild(p);const u=p.getBoundingClientRect().width||2;p.remove();
+ const av=innerWidth*.94-26*u;
+ for(const w of [5,4,3.4,2.8,2.4,2,1.7,1.4]){const ln=Math.ceil(n/Math.max(1,Math.floor(av/(9*w*u))));if(ln<=ml&&ln*22*w*u<innerHeight*.45)return w}return 1.2}
+const TUT=[];
+function coach(){const ed=app.querySelector('.ed'),co=document.getElementById('co'),n=g.tut;
+ if(!n){co.remove();ed.removeAttribute('data-hl');return}
+ const T=n==4?['PRESSED '+g.tk[0]+'. GOT '+g.tk[1]+'.','FIND THE PATTERN.','MISTAKES AND','TIME COST SCORE.']:TUT[n];
+ if(n<4)ed.dataset.hl=n==1?'t':'o';else ed.removeAttribute('data-hl');
+ co.innerHTML=`<div class="tx">${T.map(px).join('')}</div><div class="bt">${n==4?B('PLAY','tend'):(n==3?'':B('NEXT','tnext'))+B(n==3?'PLAY':'SKIP','tend')}</div>`}
+function draw(){sfx('start');
+ const n=g.target.length,w=pickW(n),lv=g.mode=='levels'?g.level:g.round;
+ const name=(g.mode=='levels'?'LEVEL_':'ROUND_')+String(lv).padStart(2,0)+'.JS';
+ const row=(i,c,k='')=>`<div class="row ${k}"><b>${px(i)}</b><em class="arw">${k?px('>'):''}</em>${c}</div>`;
+ g.tut=g.isTut?1:0;
+ app.innerHTML=`<div class="scr ed" style="--w:${w}"><div class="bar"><span>${px(name)}</span><span id="clk">${px('00:00')}</span></div>
+ <div class="code">${row(1,`<div class="lb">${px('TARGET =')}</div>`)}${row(2,`<div class="t">${[...g.target].map((c,i)=>`<i class="${g.brk&&i&&g.brk.has(i)?'w':''}">${px(c)}</i>`).join('')}</div>`,'rt')}
+ ${row(3,`<div class="lb">${px('OUTPUT =')}</div>`)}${row(4,`<div class="o">${[...g.target].map((c,i)=>`<i class="${g.brk&&i&&g.brk.has(i)?'w':''}"></i>`).join('')}</div>`,'ro')}</div>
+ <div class="coach" id="co"></div>
+ <div class="kb">${ROWS.map(r=>`<div>${[...r].map(c=>`<button data-k="${c}">${px(c)}</button>`).join('')}</div>`).join('')}</div></div>`;
+ const T=app.querySelectorAll('.t i'),O=app.querySelectorAll('.o i'),clk=document.getElementById('clk');let last='';
+ const mark=()=>O.forEach((o,i)=>o.classList.toggle('c',i==g.pos));mark();
+ g.ui={T,O,mark};coach();
+ tm.push(setInterval(()=>{const t=fmt(g.elapsed());if(t!=last){last=t;clk.innerHTML=px(t)}},100))}
+
+function key(k){if(!g||!g.ui)return;
+ if(g.tut){if(g.tut==3){g.tk=[k.toUpperCase(),g.peek(k).toUpperCase()];g.tut=4;sfx('key');coach()}return}
+ const r=g.press(k);if(r.ignored)return;sfx('key');const{T,O,mark}=g.ui;
+ if(r.ok){const c=O[r.pos-1];c.classList.add('f');c.innerHTML=px(r.out);T[r.pos-1].classList.add('d');mark();if(O[r.pos])O[r.pos].scrollIntoView({block:'nearest'});if(g.brk&&g.brk.has(r.pos)&&r.status!='won')sfx('word');else sfx('ok')}
+ else{const c=O[r.pos];c.classList.add('x');c.innerHTML=px(r.out);sfx('bad');
+  clearTimeout(flash);flash=setTimeout(()=>{if(c.classList.contains('x')){c.classList.remove('x');c.innerHTML=''}},450)}
+ if(r.status=='won'){const G=g;G.ui=null;clearInterval(tm.pop());setTimeout(()=>win(G),550)}}
+
+function win(G){if(g!==G)return;if(G.isTut){home();return}const key=G.mode=='levels'?'l'+G.level:'r';const nb=!(S.best[key]>=G.score);if(nb)S.best[key]=G.score;if(G.mode=='levels')S.u=Math.max(S.u,Math.min(G.level+1,LEVELS.length));save();app.innerHTML=`<div class="scr"><div class="col ctr"><div class="lb">${px('LEVEL CLEARED')}</div><div>${px('TIME')} ${px(fmt(G.elapsed()))}</div><div>${px('SCORE')} ${px(G.score)}</div><div class="menu">${B('NEXT','next')}${B('RETRY','retry')}${B('MENU','home')}</div></div></div>`}
+
+const A={lock:()=>sfx('deny'),play,home,set:settings,quit,lv:levels,rnd:()=>game('random'),go:v=>game('levels',+v),
+ vol:v=>{const k=v.slice(0,3);S[k]=Math.max(0,Math.min(10,S[k]+(v[3]=='+'?1:-1)));save();if(k=='mus')music();else sfx('click');settings()},
+ tut:()=>game('levels',1,1),tnext:()=>{if(g&&g.tut&&g.tut<3){g.tut++;coach()}},tend:()=>{if(g){g.tut=0;S.tut=1;save();coach()}},crt:()=>{S.crt^=1;save();document.body.classList.toggle('crt',!!S.crt);settings()},
+ rst:()=>{S.u=1;S.best={};S.tut=0;save();settings()},
+ next:()=>{if(g&&g.next())draw()},retry:()=>{if(g){g.start(1);draw()}}};
+/* retry/next need g alive: win() keeps g, so only clr() on navigation */
+app.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-k]');if(k){e.preventDefault();key(k.dataset.k)}});
+app.addEventListener('mouseover',e=>{const b=e.target.closest('[data-a]');if(b&&!b.contains(e.relatedTarget)&&!b.classList.contains('lk'))sfx('tick')});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a!='lock')sfx('click');A[b.dataset.a](b.dataset.v)});
+addEventListener('keydown',e=>{if(e.key=='Escape'){home();return}
+ if(e.key=='Enter'&&g&&g.tut){e.preventDefault();g.tut==4?A.tend():A.tnext();return}
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||!/^[a-z]$/i.test(e.key))return;key(e.key)});
+['pointerdown','keydown'].forEach(e=>addEventListener(e,music,{once:true}));home();
+</script></body></html>
