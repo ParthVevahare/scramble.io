@@ -95,7 +95,7 @@ const IC={skull:["..#######..",".#########.","###########","###..#..###","###..#
 trophy:[".#########.","###########","#.#######.#","#.#######.#","##.#####.##","...#####...","....###....",".....#.....",".....#.....","...#####...","..#######.."],
 ghost:["...#####...",".#########.","###########","##..###..##","##..###..##","###########","###########","##.##.##.##"],
 star:["....#....","....#....","...###...","#########",".#######.","..#####..","..##.##..",".##...##.",".#.....#."]};
-const ICO={};
+const ICO={5:'star',10:'ghost',15:'star',20:'ghost',25:'star',26:'skull'};
 const ic=n=>{const r=IC[n];let d='';r.forEach((l,y)=>[...l].forEach((c,x)=>{if(c=='#')d+=`M${x} ${y}h1v1h-1z`}));return`<svg class="px ic" viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg>`};
 /* ---------- engine ---------- */
 const m=n=>((n%26)+26)%26,idx=c=>c.charCodeAt(0)-97,L=i=>String.fromCharCode(97+m(i));
@@ -118,7 +118,7 @@ const WORDS=('cat dog sun map pen cup bag key box fan ice jam kid log net owl pi
 function build(n){if(!n)return'';for(const w of WORDS.filter(w=>w.length<=n).sort(()=>Math.random()-.5)){const r=build(n-w.length);if(r!==null)return w+r}return null}
 /* special levels: real sentences (letters only; gaps are just visual). Same length on replay, different words. */
 const FREE=0;
-const SPECIAL={};
+const SPECIAL={5:18,10:56,15:26,20:72,25:34,26:240};
 const AJ='old tiny silver quiet brave wild lazy cold red proud dark bright fierce gentle'.split(' '),NN='cat dog wizard dragon knight river castle moon tiger owl king storm forest ghost robot'.split(' '),VB='chased found hid saw guarded followed fought missed carried watched'.split(' '),PR='near under beyond inside behind'.split(' ');
 const pk=a=>a[Math.random()*a.length|0];
 const np=()=>{const w=['the'];if(Math.random()<.7)w.push(pk(AJ));w.push(pk(NN));return w};
